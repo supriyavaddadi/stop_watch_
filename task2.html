@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stopwatch</title>
+
+    <style>
+        /* ===== CSS Styles ===== */
+
+        body {
+            font-family: Arial, sans-serif;
+
+            /* NEW: Gradient Background */
+            background: linear-gradient(135deg, #667eea, #764ba2);
+
+            /* Optional animation */
+            background-size: 400% 400%;
+            animation: gradientBG 10s ease infinite;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* Background animation */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .stopwatch-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px 50px;
+            border-radius: 15px;
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        #time {
+            font-size: 3em;
+            margin: 20px 0;
+            color: #333;
+        }
+
+        .buttons button {
+            margin: 5px;
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        /* Button colors */
+        #start {
+            background-color: #28a745;
+        }
+        #start:hover {
+            background-color: #218838;
+        }
+
+        #pause {
+            background-color: #fd7e14;
+        }
+        #pause:hover {
+            background-color: #e8590c;
+        }
+
+        #reset {
+            background-color: #dc3545;
+        }
+        #reset:hover {
+            background-color: #c82333;
+        }
+
+        #lap {
+            background-color: #007bff;
+        }
+        #lap:hover {
+            background-color: #0069d9;
+        }
+
+        #laps {
+            list-style-type: none;
+            padding-left: 0;
+            margin-top: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        #laps li {
+            background: #f1f1f1;
+            margin: 5px 0;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="stopwatch-container">
+        <h1>Stopwatch</h1>
+        <div id="time">00:00:00</div>
+
+        <div class="buttons">
+            <button id="start">Start</button>
+            <button id="pause">Pause</button>
+            <button id="reset">Reset</button>
+            <button id="lap">Lap</button>
+        </div>
+
+        <ul id="laps"></ul>
+    </div>
+
+    <script>
+        // ===== JavaScript =====
+        let hours = 0;
+        let minutes = 0;
+        let seconds = 0;
+        let milliseconds = 0;
+        let interval = null;
+
+        const timeDisplay = document.getElementById('time');
+        const lapsList = document.getElementById('laps');
+
+        document.getElementById('start').addEventListener('click', start);
+        document.getElementById('pause').addEventListener('click', pause);
+        document.getElementById('reset').addEventListener('click', reset);
+        document.getElementById('lap').addEventListener('click', recordLap);
+
+        function start() {
+            if (interval) return;
+            interval = setInterval(updateTime, 10);
+        }
+
+        function pause() {
+            clearInterval(interval);
+            interval = null;
+        }
+
+        function reset() {
+            pause();
+            hours = 0;
+            minutes = 0;
+            seconds = 0;
+            milliseconds = 0;
+            timeDisplay.textContent = formatTime();
+            lapsList.innerHTML = '';
+        }
+
+        function updateTime() {
+            milliseconds += 10;
+
+            if (milliseconds >= 1000) {
+                milliseconds = 0;
+                seconds++;
+            }
+            if (seconds >= 60) {
+                seconds = 0;
+                minutes++;
+            }
+            if (minutes >= 60) {
+                minutes = 0;
+                hours++;
+            }
+
+            timeDisplay.textContent = formatTime();
+        }
+
+        function formatTime() {
+            const h = hours.toString().padStart(2, '0');
+            const m = minutes.toString().padStart(2, '0');
+            const s = seconds.toString().padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        function recordLap() {
+            const li = document.createElement('li');
+            li.textContent = formatTime();
+            lapsList.appendChild(li);
+        }
+    </script>
+</body>
+</html>
